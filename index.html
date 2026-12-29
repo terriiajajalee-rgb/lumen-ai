@@ -3,1315 +3,481 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#05070d" />
-  <link rel="manifest" href="manifest.webmanifest" />
-  <title>LUMEN — AI Core</title>
+  <title>NEURA // LUMEN</title>
   <style>
     :root {
-      --bg: #05070d;
-      --bg-grad: radial-gradient(circle at 50% 18%, #101b38 0%, #05070d 68%);
-      --glass-bg: rgba(16, 23, 42, 0.58);
-      --glass-border: rgba(140, 180, 255, 0.18);
-      --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.14);
-      --blur: blur(18px);
-      --accent: #6395ff;
-      --accent-2: #a87bff;
-      --text: #f1f5ff;
-      --muted: #8e9ec2;
-      --danger: #ff6b81;
-      --ok: #4cd995;
+      --bg: #050507;
+      --panel: rgba(255, 255, 255, 0.055);
+      --panel-strong: rgba(255, 255, 255, 0.11);
+      --border: rgba(255, 255, 255, 0.16);
+      --border-hi: rgba(255, 255, 255, 0.34);
+      --text: #f5f5f7;
+      --muted: #9a9ca4;
+      --blur: blur(22px);
+      --shine: inset 0 1px 0 rgba(255, 255, 255, 0.22);
     }
-
-    body.glass-matte {
-      --glass-bg: rgba(14, 19, 34, 0.94);
-      --glass-highlight: none;
+    body.matte {
+      --panel: #101114;
+      --panel-strong: #181a1f;
+      --border: rgba(255, 255, 255, 0.14);
       --blur: none;
+      --shine: none;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-
     body {
-      background: var(--bg-grad);
-      background-color: var(--bg);
+      background: radial-gradient(circle at 50% 12%, #191a1f 0%, var(--bg) 68%);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
       height: 100dvh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
     }
-
-    /* Стеклянная панель */
     .glass {
-      background: var(--glass-bg);
-      border: 1px solid var(--glass-border);
-      box-shadow: var(--glass-highlight);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      box-shadow: var(--shine);
       backdrop-filter: var(--blur);
       -webkit-backdrop-filter: var(--blur);
     }
-
-    /* Верхняя шапка */
     header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 14px;
-      border-bottom: 1px solid var(--glass-border);
-      z-index: 20;
-      gap: 6px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 14px; border-bottom: 1px solid var(--border);
     }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 700;
-      letter-spacing: 2.5px;
-      font-size: 15px;
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 600; letter-spacing: 3px; font-size: 13px; }
+    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: #fff; box-shadow: 0 0 12px rgba(255,255,255,0.7); }
+    .nav { display: flex; gap: 6px; overflow-x: auto; }
+    .btn {
+      background: var(--panel); border: 1px solid var(--border); color: var(--text);
+      border-radius: 999px; padding: 6px 11px; font-size: 11px; cursor: pointer; white-space: nowrap;
     }
+    .btn.active { background: #fff; color: #050507; border-color: #fff; font-weight: 600; }
 
-    .brand-orb {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #b8d4ff, #4c7ef3 55%, #162447);
-      box-shadow: 0 0 12px rgba(99, 149, 255, 0.6);
+    .tip {
+      margin: 8px 12px 0; padding: 9px 12px; border-radius: 16px; font-size: 11px; color: var(--muted);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
+    .tip.hide { display: none; }
 
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      overflow-x: auto;
+    .stage { padding: 8px 12px 4px; display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
+    .orbs { display: flex; align-items: center; justify-content: center; gap: 18px; width: 100%; }
+    .orb-box { position: relative; display: flex; flex-direction: column; align-items: center; }
+    .orb-box.hide { display: none; }
+    canvas.orb { width: 148px; height: 148px; }
+    .orbs.dual canvas.orb { width: 122px; height: 122px; }
+    .orb-plus, .orb-voice {
+      position: absolute; border-radius: 999px; border: 1px solid var(--border-hi);
+      background: var(--panel-strong); color: #fff; cursor: pointer; font-size: 11px;
     }
+    .orb-plus { top: 6px; right: 6px; width: 26px; height: 26px; font-size: 15px; line-height: 1; }
+    .orb-voice { bottom: 20px; right: 2px; padding: 3px 8px; }
+    .orb-name { font-size: 11px; color: var(--muted); margin-top: -2px; max-width: 136px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .meta-status { font-size: 10px; letter-spacing: 1.6px; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
 
-    .pill-btn {
-      padding: 6px 10px;
-      border-radius: 12px;
-      font-size: 12px;
-      color: var(--text);
-      cursor: pointer;
-      white-space: nowrap;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .pill-btn.active {
-      border-color: var(--accent);
-      background: rgba(99, 149, 255, 0.22);
-    }
-
-    /* Плашка-подсказка (свобода пользователя) */
-    .tip-banner {
-      margin: 8px 12px 0;
-      padding: 10px 12px;
-      border-radius: 14px;
-      font-size: 12px;
-      line-height: 1.4;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      border-color: rgba(110, 175, 255, 0.35);
-    }
-    .tip-banner.hidden { display: none; }
-    .tip-actions { display: flex; gap: 6px; flex-shrink: 0; }
-
-    /* Сцена сфер */
-    .stage {
-      position: relative;
-      padding: 8px 12px 4px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      flex-shrink: 0;
-    }
-
-    .orbs-wrap {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 18px;
-      width: 100%;
-    }
-
-    .orb-slot {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .orb-slot.hidden { display: none; }
-
-    canvas.orb-canvas {
-      width: 146px;
-      height: 146px;
-      transition: transform 0.25s ease;
-    }
-
-    .orbs-wrap.dual canvas.orb-canvas {
-      width: 124px;
-      height: 124px;
-    }
-
-    /* Кнопка + на сфере для смены модели */
-    .orb-plus {
-      position: absolute;
-      top: 4px;
-      right: 4px;
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      font-size: 16px;
-      font-weight: bold;
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-
-    /* Кнопка голоса (пальчик / микрофон) */
-    .orb-voice {
-      position: absolute;
-      bottom: 22px;
-      right: 2px;
-      padding: 3px 7px;
-      border-radius: 10px;
-      font-size: 10px;
-      color: var(--text);
-      cursor: pointer;
-    }
-
-    .orb-label {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: -4px;
-      letter-spacing: 0.4px;
-      max-width: 140px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .status-line {
-      font-size: 10px;
-      letter-spacing: 1.4px;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-top: 4px;
-    }
-
-    /* Вкладки контента: Чат / Заметки / Поиск */
-    .tabs-content {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
+    .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
     .view { display: none; flex: 1; flex-direction: column; overflow: hidden; }
     .view.active { display: flex; }
 
-    /* Чат */
-    #chatList {
-      flex: 1;
-      overflow-y: auto;
-      padding: 8px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .msg {
-      max-width: 88%;
-      padding: 10px 13px;
-      border-radius: 16px;
-      font-size: 14px;
-      line-height: 1.45;
-      word-break: break-word;
-    }
-
-    .msg.user {
-      align-self: flex-end;
-      background: rgba(99, 149, 255, 0.22);
-      border: 1px solid rgba(120, 170, 255, 0.35);
-    }
-
+    #messages { flex: 1; overflow-y: auto; padding: 10px 14px; display: flex; flex-direction: column; gap: 10px; }
+    .msg { max-width: 88%; padding: 11px 14px; border-radius: 18px; font-size: 13.5px; line-height: 1.48; white-space: pre-wrap; word-break: break-word; }
+    .msg.user { align-self: flex-end; background: #fff; color: #050507; border: 1px solid #fff; }
     .msg.ai { align-self: flex-start; }
+    .msg-tag { font-size: 10px; opacity: 0.65; margin-bottom: 4px; letter-spacing: 0.6px; }
+    .msg-bar { display: flex; gap: 6px; margin-top: 7px; }
 
-    .msg-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 10px;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
-    .msg-tools {
-      display: flex;
-      gap: 6px;
-      margin-top: 6px;
-    }
-
-    .mini-btn {
-      font-size: 10px;
-      padding: 2px 7px;
-      border-radius: 8px;
-      background: rgba(255,255,255,0.06);
-      border: 1px solid var(--glass-border);
-      color: var(--muted);
-      cursor: pointer;
-    }
-
-    /* Плашка действий конкретного провайдера */
-    .provider-bar {
-      display: flex;
-      gap: 6px;
-      padding: 6px 12px 0;
-      overflow-x: auto;
-    }
-
-    .action-chip {
-      font-size: 11px;
-      padding: 4px 10px;
-      border-radius: 20px;
-      color: var(--text);
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    /* Поле ввода */
-    .composer {
-      padding: 8px 12px 12px;
-      display: flex;
-      gap: 8px;
-      align-items: flex-end;
-    }
-
+    .chips { display: flex; gap: 6px; padding: 4px 12px 0; overflow-x: auto; }
+    .composer { display: flex; gap: 8px; padding: 8px 12px 14px; align-items: flex-end; }
     textarea {
-      flex: 1;
-      border-radius: 14px;
-      color: var(--text);
-      padding: 10px 12px;
-      font-size: 14px;
-      resize: none;
-      height: 42px;
-      max-height: 110px;
-      outline: none;
-      font-family: inherit;
+      flex: 1; border-radius: 18px; padding: 11px 14px; color: var(--text); font-size: 14px;
+      resize: none; height: 44px; max-height: 110px; outline: none; font-family: inherit;
+    }
+    .send {
+      width: 44px; height: 44px; border-radius: 999px; border: 1px solid #fff;
+      background: #fff; color: #050507; font-size: 17px; font-weight: 700; cursor: pointer; flex-shrink: 0;
     }
 
-    .send-btn {
-      width: 42px;
-      height: 42px;
-      border-radius: 14px;
-      border: none;
-      background: var(--accent);
-      color: #fff;
-      font-size: 17px;
-      font-weight: bold;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
+    .pane { flex: 1; overflow-y: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+    .card { padding: 12px 14px; border-radius: 18px; display: flex; flex-direction: column; gap: 8px; }
+    .input, .select { width: 100%; border-radius: 12px; padding: 10px 12px; color: var(--text); font-size: 13px; outline: none; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .muted { font-size: 11px; color: var(--muted); }
 
-    /* Заметки и Поиск */
-    .sub-pane {
-      flex: 1;
-      overflow-y: auto;
-      padding: 12px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .search-input, .field-input, .field-select {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 12px;
-      color: var(--text);
-      font-size: 13px;
-      outline: none;
-    }
-
-    .card {
-      padding: 12px;
-      border-radius: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .card-title { font-size: 13px; font-weight: 600; }
-    .card-sub { font-size: 11px; color: var(--muted); }
-
-    /* Модальные окна */
-    .modal {
-      position: fixed;
-      inset: 0;
-      background: rgba(3, 5, 12, 0.82);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 60;
-    }
-
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.78); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
     .modal.open { display: flex; }
-
-    .modal-box {
-      width: 100%;
-      max-width: 430px;
-      max-height: 86dvh;
-      overflow-y: auto;
-      border-radius: 20px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .row-between {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .badge {
-      font-size: 10px;
-      padding: 2px 7px;
-      border-radius: 8px;
-      background: rgba(99, 149, 255, 0.18);
-      color: #b8d4ff;
-    }
+    .modal-card { width: 100%; max-width: 420px; max-height: 85dvh; overflow-y: auto; border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
   </style>
 </head>
 <body>
-
-  <!-- Верхняя панель -->
   <header class="glass">
-    <div class="brand">
-      <div class="brand-orb"></div>
-      <span>LUMEN</span>
-    </div>
-    <div class="top-actions">
-      <button class="pill-btn glass active" id="tabChatBtn" onclick="switchView('chat')">Чат</button>
-      <button class="pill-btn glass" id="debateToggleBtn" onclick="toggleDebate()">✦ Дебаты</button>
-      <button class="pill-btn glass" id="tabNotesBtn" onclick="switchView('notes')">Заметки</button>
-      <button class="pill-btn glass" id="tabSearchBtn" onclick="switchView('search')">Поиск</button>
-      <button class="pill-btn glass" onclick="openSettings()">⚙</button>
+    <div class="brand"><span class="brand-dot"></span>NEURA</div>
+    <div class="nav">
+      <button class="btn active" id="navChat" onclick="showView('chat')">Чат</button>
+      <button class="btn" id="navDebate" onclick="toggleDebate()">Дебаты</button>
+      <button class="btn" id="navNotes" onclick="showView('notes')">Заметки</button>
+      <button class="btn" id="navSearch" onclick="showView('search')">Поиск</button>
+      <button class="btn" onclick="openModal('cfgModal')">Настройки</button>
     </div>
   </header>
 
-  <!-- Умная подсказка пользователю -->
-  <div class="tip-banner glass" id="tipBanner">
-    <span id="tipText">Совет: в Настройках → Функции можно выбрать режим нагрузки под телефон, включить «Матовое стекло» или настроить Голосовой банк.</span>
-    <div class="tip-actions">
-      <button class="mini-btn" onclick="openSettings()">Открыть</button>
-      <button class="mini-btn" onclick="dismissTip()">✕</button>
+  <div class="tip glass" id="tipBox">
+    <span>Совет: в Настройках можно переключить стекло, профиль нагрузки и ключи. Голос не зависит от модели.</span>
+    <div class="row" style="gap:4px;">
+      <button class="btn" onclick="openModal('cfgModal')">Открыть</button>
+      <button class="btn" onclick="hideTip()">×</button>
     </div>
   </div>
 
-  <!-- Сцена сфер (1 или 2 в режиме Дебатов) -->
   <section class="stage">
-    <div class="orbs-wrap" id="orbsWrap">
-      <!-- Сфера A -->
-      <div class="orb-slot" id="slotA">
-        <button class="orb-plus glass" title="Сменить модель A" onclick="openModelPicker('A')">+</button>
-        <canvas class="orb-canvas" id="orbA" width="300" height="300"></canvas>
-        <button class="orb-voice glass" id="voiceBtnA" onclick="openVoicePicker('A')">🎙 Голос</button>
-        <div class="orb-label" id="labelA">DeepSeek Chat</div>
+    <div class="orbs" id="orbsRow">
+      <div class="orb-box">
+        <button class="orb-plus" onclick="openModelPicker('A')">+</button>
+        <canvas class="orb" id="orbA" width="300" height="300"></canvas>
+        <button class="orb-voice" id="voiceBtnA" onclick="openVoicePicker('A')">Голос</button>
+        <div class="orb-name" id="nameA">DeepSeek</div>
       </div>
-
-      <!-- Сфера B (для Звёздных дебатов) -->
-      <div class="orb-slot hidden" id="slotB">
-        <button class="orb-plus glass" title="Сменить модель B" onclick="openModelPicker('B')">+</button>
-        <canvas class="orb-canvas" id="orbB" width="300" height="300"></canvas>
-        <button class="orb-voice glass" id="voiceBtnB" onclick="openVoicePicker('B')">🎙 Голос</button>
-        <div class="orb-label" id="labelB">Gemini / OpenAI</div>
+      <div class="orb-box hide" id="boxB">
+        <button class="orb-plus" onclick="openModelPicker('B')">+</button>
+        <canvas class="orb" id="orbB" width="300" height="300"></canvas>
+        <button class="orb-voice" id="voiceBtnB" onclick="openVoicePicker('B')">Голос</button>
+        <div class="orb-name" id="nameB">Gemini</div>
       </div>
     </div>
-    <div class="status-line" id="statusLine">ЯДРО ГОТОВО • НАГРУЗКА: СРЕДНЯЯ</div>
+    <div class="meta-status" id="statusTxt">ГОТОВО • СРЕДНЯЯ НАГРУЗКА</div>
   </section>
 
-  <!-- Основная рабочая зона -->
-  <main class="tabs-content">
-    <!-- 1. ЧАТ -->
+  <main class="main">
     <div class="view active" id="viewChat">
-      <div id="chatList"></div>
-      <div class="provider-bar" id="providerActions"></div>
+      <div id="messages"></div>
+      <div class="chips" id="providerChips"></div>
       <div class="composer">
-        <textarea id="promptInput" class="glass" placeholder="Напиши запрос или тему для дебатов..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();handleSend();}"></textarea>
-        <button class="send-btn" onclick="handleSend()">↑</button>
+        <textarea id="prompt" class="glass" placeholder="Сообщение или тема дебатов..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMsg();}"></textarea>
+        <button class="send" onclick="sendMsg()">↑</button>
       </div>
     </div>
 
-    <!-- 2. ЛОКАЛЬНЫЕ ЗАМЕТКИ -->
     <div class="view" id="viewNotes">
-      <div class="sub-pane">
+      <div class="pane">
         <div class="card glass">
-          <div class="card-title">Новая локальная заметка</div>
-          <input id="noteTitle" class="field-input glass" placeholder="Заголовок (например: Конспект по истории)" />
-          <textarea id="noteBody" class="field-input glass" style="height:72px;" placeholder="Текст заметки..."></textarea>
-          <button class="pill-btn glass" style="justify-content:center; background:var(--accent);" onclick="addNote()">Сохранить заметку</button>
+          <input id="noteTitle" class="input glass" placeholder="Заголовок заметки" />
+          <textarea id="noteBody" class="input glass" style="height:70px;resize:none;" placeholder="Текст заметки..."></textarea>
+          <button class="btn active" onclick="saveNote()">Сохранить заметку</button>
         </div>
-        <div id="notesList" style="display:flex; flex-direction:column; gap:8px;"></div>
+        <div id="notesList" style="display:flex;flex-direction:column;gap:8px;"></div>
       </div>
     </div>
 
-    <!-- 3. ПОИСК ПО ЧАТАМ И ЗАМЕТКАМ -->
     <div class="view" id="viewSearch">
-      <div class="sub-pane">
-        <input id="searchQuery" class="search-input glass" placeholder="Поиск по сообщениям и заметкам..." oninput="runSearch()" />
-        <div id="searchResults" style="display:flex; flex-direction:column; gap:8px;"></div>
+      <div class="pane">
+        <input id="searchInput" class="input glass" placeholder="Поиск по сообщениям и заметкам..." oninput="renderSearch()" />
+        <div id="searchList" style="display:flex;flex-direction:column;gap:8px;"></div>
       </div>
     </div>
   </main>
 
-  <!-- МОДАЛКА: ВЫБОР МОДЕЛИ ДЛЯ СФЕРЫ A ИЛИ B -->
   <div class="modal" id="modelModal">
-    <div class="modal-box glass">
-      <div class="row-between">
-        <h3 id="modelModalTitle">Модель для сферы</h3>
-        <button class="mini-btn" onclick="closeModal('modelModal')">Закрыть</button>
-      </div>
-      <p class="card-sub">При смене модели выбранный голос сохраняется. Все провайдеры равноправны.</p>
-      <div id="providerList" style="display:flex; flex-direction:column; gap:8px;"></div>
+    <div class="modal-card glass">
+      <div class="row"><strong id="modelTitle">Модель</strong><button class="btn" onclick="closeModal('modelModal')">×</button></div>
+      <div id="modelList" style="display:flex;flex-direction:column;gap:8px;"></div>
     </div>
   </div>
 
-  <!-- МОДАЛКА: ГОЛОСОВОЙ БАНК (VoiceSpec) -->
   <div class="modal" id="voiceModal">
-    <div class="modal-box glass">
-      <div class="row-between">
-        <h3 id="voiceModalTitle">Голосовой банк</h3>
-        <button class="mini-btn" onclick="closeModal('voiceModal')">Закрыть</button>
-      </div>
-      <p class="card-sub">Голос не привязан к модели LLM и подходит к любой нейросети.</p>
-
-      <div class="card glass">
-        <div class="card-title">1. Тембр и скорость (бесплатно, сразу)</div>
-        <div class="card-sub">Вариант звучания текущего голоса</div>
-        <select id="presetSelect" class="field-select glass" onchange="updateVoicePreset()"></select>
-      </div>
-
-      <div class="card glass">
-        <div class="card-title">2. Голоса устройства и движков</div>
-        <div class="card-sub" id="engineHint">Системный TTS + внешние движки (Google, Samsung, RHVoice через Android Bridge)</div>
-        <select id="systemVoiceSelect" class="field-select glass" onchange="updateSystemVoice()"></select>
-        <button class="pill-btn glass" onclick="testCurrentVoice()">▶ Прослушать тест</button>
-      </div>
-
-      <div class="card glass">
-        <div class="card-title">3. Офлайн-нейроголоса Piper (sherpa-onnx)</div>
-        <div class="card-sub">Работают без интернета и ключей после загрузки пакета в Android-обёртке</div>
-        <div id="piperList" style="display:flex; flex-direction:column; gap:6px; margin-top:4px;"></div>
-      </div>
+    <div class="modal-card glass">
+      <div class="row"><strong id="voiceTitle">Голос</strong><button class="btn" onclick="closeModal('voiceModal')">×</button></div>
+      <div class="muted">Вариант тембра текущего голоса (подходит любой модели)</div>
+      <select id="presetSel" class="select glass" onchange="setPreset()"></select>
+      <select id="sysVoiceSel" class="select glass" onchange="setSysVoice()"></select>
+      <button class="btn" onclick="testVoice()">Прослушать тест</button>
+      <div class="muted" style="margin-top:4px;">Офлайн-пакеты Piper (через Android-мост)</div>
+      <div id="piperBox" style="display:flex;flex-direction:column;gap:6px;"></div>
     </div>
   </div>
 
-  <!-- МОДАЛКА: НАСТРОЙКИ И ФУНКЦИИ -->
-  <div class="modal" id="settingsModal">
-    <div class="modal-box glass">
-      <div class="row-between">
-        <h3>Настройки и Функции LUMEN</h3>
-        <button class="mini-btn" onclick="closeModal('settingsModal')">Закрыть</button>
-      </div>
-
-      <!-- Космические модули -->
+  <div class="modal" id="cfgModal">
+    <div class="modal-card glass">
+      <div class="row"><strong>Настройки</strong><button class="btn" onclick="closeModal('cfgModal')">×</button></div>
       <div class="card glass">
-        <div class="row-between">
-          <div class="card-title">✦ Атмосфера «Жидкое стекло»</div>
-          <input type="checkbox" id="cfgLiquidGlass" onchange="toggleLiquidGlass()" />
-        </div>
-        <div class="card-sub">Выключи для «Матового стекла» — экономит батарею на слабых устройствах.</div>
+        <div class="row"><span>Жидкое стекло</span><input type="checkbox" id="cfgGlass" onchange="applyCfg()" /></div>
+        <div class="muted">Выключи для матовых плашек и экономии батареи.</div>
       </div>
-
       <div class="card glass">
-        <div class="card-title">⚡ Профиль нагрузки устройства</div>
-        <select id="cfgPerf" class="field-select glass" onchange="savePerfProfile()">
-          <option value="lite">Лёгкий (слабый телефон / ПК / экономия заряда)</option>
-          <option value="balanced" selected>Средний / Баланс (по умолчанию)</option>
-          <option value="max">Максимум (плавная сфера + полные эффекты)</option>
+        <div class="muted">Профиль нагрузки</div>
+        <select id="cfgLoad" class="select glass" onchange="applyCfg()">
+          <option value="lite">Лёгкий (слабое устройство / батарея)</option>
+          <option value="balanced">Средний (по умолчанию)</option>
+          <option value="max">Максимум</option>
         </select>
-        <div class="card-sub" id="loadMeter">Текущая нагрузка: сфера 30 FPS • память 12 сообщ.</div>
+        <div class="muted" id="loadInfo"></div>
       </div>
-
       <div class="card glass">
-        <div class="row-between">
-          <div class="card-title">🛰 Контур «Двойной горизонт»</div>
-          <input type="checkbox" id="cfgDoubleCheck" onchange="saveGeneralFlags()" />
-        </div>
-        <div class="card-sub">Перекрёстная проверка фактов перед выдачей финального ответа.</div>
+        <div class="row"><span>Двойная проверка</span><input type="checkbox" id="cfgVerify" onchange="applyCfg()" /></div>
+        <div class="row"><span>Автоозвучка</span><input type="checkbox" id="cfgAutoSpeak" onchange="applyCfg()" /></div>
       </div>
-
       <div class="card glass">
-        <div class="row-between">
-          <div class="card-title">🔊 Автоозвучка ответов</div>
-          <input type="checkbox" id="cfgAutoSpeak" onchange="saveGeneralFlags()" />
-        </div>
-        <div class="card-sub">Озвучивать ответы по предложениям без наложения голосов.</div>
+        <div class="muted">Ключи API (равноправный список)</div>
+        <select id="keyProv" class="select glass" onchange="fillKeyFields()"></select>
+        <input id="keyVal" type="password" class="input glass" placeholder="API-ключ" />
+        <input id="urlVal" class="input glass" placeholder="Base URL (опционально)" />
+        <button class="btn active" onclick="saveKey()">Сохранить ключ</button>
       </div>
-
-      <!-- Ключи API -->
-      <div class="card glass">
-        <div class="card-title">Ключи провайдеров (хранятся локально)</div>
-        <select id="keyProviderSelect" class="field-select glass" onchange="loadKeyInput()"></select>
-        <input id="keyInputValue" type="password" class="field-input glass" placeholder="Вставь API-ключ выбранного провайдера..." />
-        <input id="customUrlValue" type="text" class="field-input glass" placeholder="Base URL (для своего провайдера)" />
-        <button class="pill-btn glass" style="justify-content:center; background:var(--accent);" onclick="saveProviderKey()">Сохранить ключ</button>
-      </div>
-
-      <!-- Бэкап -->
-      <div class="row-between">
-        <button class="pill-btn glass" onclick="exportBackup()">Экспорт JSON</button>
-        <button class="pill-btn glass" style="color:var(--danger);" onclick="clearAllHistory()">Очистить чат</button>
+      <div class="row">
+        <button class="btn" onclick="exportJson()">Экспорт JSON</button>
+        <button class="btn" onclick="clearChat()">Очистить чат</button>
       </div>
     </div>
   </div>
 
   <script>
-    // ==========================================
-    // 1. РЕЕСТР ПРОВАЙДЕРОВ (РАВНОПРАВНЫЙ)
-    // ==========================================
     const PROVIDERS = [
-      {
-        id: 'gemini',
-        name: 'Gemini',
-        model: 'gemini-2.5-flash',
-        url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
-        color: '#6395ff',
-        actions: [
-          { label: '✦ Структурировать', prefix: 'Разложи по полочкам с итогами: ' },
-          { label: '🔍 Проверить факты', prefix: 'Проверь достоверность и укажи спорные места: ' }
-        ]
-      },
-      {
-        id: 'deepseek',
-        name: 'DeepSeek',
-        model: 'deepseek-chat',
-        url: 'https://api.deepseek.com/v1/chat/completions',
-        color: '#4fd1c5',
-        actions: [
-          { label: '⌘ Разобрать логику', prefix: 'Разбери пошагово логику и формулы: ' },
-          { label: '⚡ Кратко по делу', prefix: 'Ответь максимально сжато, только суть: ' }
-        ]
-      },
-      {
-        id: 'yandex',
-        name: 'YandexGPT',
-        model: 'yandexgpt/latest',
-        url: 'https://llm.api.cloud.yandex.net/foundationModels/v1/completion',
-        color: '#ff6b6b',
-        actions: [
-          { label: '📝 Конспект', prefix: 'Сделай учебный конспект по теме: ' },
-          { label: '🇷🇺 Стилистика', prefix: 'Улучши стиль текста на русском языке: ' }
-        ]
-      },
-      {
-        id: 'openai',
-        name: 'ChatGPT',
-        model: 'gpt-4o-mini',
-        url: 'https://api.openai.com/v1/chat/completions',
-        color: '#a87bff',
-        actions: [
-          { label: '💡 Идеи и план', prefix: 'Предложи 5 практических вариантов решения: ' },
-          { label: '🧪 Критика', prefix: 'Найди слабые места в этой идее: ' }
-        ]
-      },
-      {
-        id: 'qwen',
-        name: 'Qwen',
-        model: 'qwen-plus',
-        url: 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions',
-        color: '#f6ad55',
-        actions: [
-          { label: '🛠 Код и алгоритм', prefix: 'Напиши чистый код с комментариями: ' },
-          { label: '🌐 Перевод', prefix: 'Сделай точный смысловой перевод: ' }
-        ]
-      }
+      { id: 'deepseek', name: 'DeepSeek', model: 'deepseek-chat', url: 'https://api.deepseek.com/v1/chat/completions', actions: ['Разобрать логику: ', 'Кратко по делу: '] },
+      { id: 'gemini', name: 'Gemini', model: 'gemini-2.5-flash', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', actions: ['Структурировать: ', 'Проверить факты: '] },
+      { id: 'yandex', name: 'YandexGPT', model: 'yandexgpt/latest', url: 'https://llm.api.cloud.yandex.net/foundationModels/v1/completion', actions: ['Конспект: ', 'Стиль RU: '] },
+      { id: 'openai', name: 'ChatGPT', model: 'gpt-4o-mini', url: 'https://api.openai.com/v1/chat/completions', actions: ['План решений: ', 'Критика идеи: '] },
+      { id: 'qwen', name: 'Qwen', model: 'qwen-plus', url: 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions', actions: ['Код: ', 'Перевод: '] }
     ];
-
-    // ==========================================
-    // 2. ГОЛОСОВОЙ БАНК И ПРЕСЕТЫ (VoiceSpec)
-    // ==========================================
-    const VOICE_PRESETS = [
+    const PRESETS = [
       { id: 'native', name: 'Родной', pitch: 1.0, rate: 1.0 },
-      { id: 'deep', name: 'Глубокий', pitch: 0.80, rate: 0.95 },
+      { id: 'deep', name: 'Глубокий', pitch: 0.8, rate: 0.95 },
       { id: 'low_slow', name: 'Низкий и медленный', pitch: 0.72, rate: 0.86 },
       { id: 'high', name: 'Высокий', pitch: 1.22, rate: 1.0 },
-      { id: 'lively', name: 'Живой и быстрый', pitch: 1.10, rate: 1.15 },
-      { id: 'calm', name: 'Спокойный', pitch: 0.94, rate: 0.90 }
+      { id: 'lively', name: 'Живой и быстрый', pitch: 1.1, rate: 1.15 },
+      { id: 'calm', name: 'Спокойный', pitch: 0.94, rate: 0.9 }
+    ];
+    const PIPER = [
+      'vits-piper-ru_RU-denis-medium',
+      'vits-piper-ru_RU-irina-medium',
+      'vits-piper-ru_RU-dmitri-medium',
+      'vits-piper-ru_RU-ruslan-medium'
     ];
 
-    const PIPER_MANIFEST = [
-      { id: 'vits-piper-ru_RU-denis-medium', name: 'Денис (RU, мужской)', size: '~62 МБ' },
-      { id: 'vits-piper-ru_RU-irina-medium', name: 'Ирина (RU, женский)', size: '~62 МБ' },
-      { id: 'vits-piper-ru_RU-dmitri-medium', name: 'Дмитрий (RU, мужской)', size: '~62 МБ' },
-      { id: 'vits-piper-ru_RU-ruslan-medium', name: 'Руслан (RU, мужской)', size: '~62 МБ' },
-      { id: 'vits-piper-en_US-lessac-medium', name: 'Lessac (EN, женский)', size: '~60 МБ' },
-      { id: 'vits-piper-en_GB-alan-medium', name: 'Alan (EN, мужской)', size: '~60 МБ' }
-    ];
+    const state = Object.assign({
+      glass: true, load: 'balanced', verify: false, autoSpeak: false, debate: false, tipHidden: false,
+      A: { providerId: 'deepseek', voice: { source: 'system', voiceId: 'default', presetId: 'native', language: 'ru-RU', displayName: 'Родной' } },
+      B: { providerId: 'gemini', voice: { source: 'system', voiceId: 'default', presetId: 'deep', language: 'ru-RU', displayName: 'Глубокий' } },
+      keys: {}, urls: {}, history: [], notes: []
+    }, JSON.parse(localStorage.getItem('neura_mono_state') || '{}'));
 
-    // ==========================================
-    // 3. СОСТОЯНИЕ ПРИЛОЖЕНИЯ
-    // ==========================================
-    const defaultState = {
-      liquidGlass: true,
-      perf: 'balanced',
-      doubleCheck: false,
-      autoSpeak: false,
-      debateMode: false,
-      tipDismissed: false,
-      slotA: {
-        providerId: 'deepseek',
-        voice: { source: 'system', voiceId: 'default', presetId: 'native', language: 'ru-RU', displayName: 'Родной' }
+    let pickSlot = 'A';
+    const orbBusy = { A: false, B: false };
+    const save = () => localStorage.setItem('neura_mono_state', JSON.stringify(state));
+
+    const Tts = {
+      q: [], busy: false,
+      stop() { this.q = []; this.busy = false; if (window.speechSynthesis) speechSynthesis.cancel(); },
+      speak(text, spec, done) {
+        const parts = (text.replace(/[#*`]/g, '').match(/[^.!?…]+[.!?…]*/g) || [text]).map(s => s.trim()).filter(Boolean);
+        parts.forEach((p, i) => this.q.push({ p, spec, last: i === parts.length - 1, done }));
+        if (!this.busy) this.next();
       },
-      slotB: {
-        providerId: 'gemini',
-        voice: { source: 'system', voiceId: 'default', presetId: 'deep', language: 'ru-RU', displayName: 'Глубокий' }
-      },
-      keys: {},
-      customUrls: {},
-      history: [],
-      notes: []
-    };
-
-    let state = Object.assign({}, defaultState, JSON.parse(localStorage.getItem('lumen_v2_state') || '{}'));
-    let activePickerSlot = 'A';
-    let orbStates = { A: 'idle', B: 'idle' };
-
-    function persist() {
-      localStorage.setItem('lumen_v2_state', JSON.stringify(state));
-    }
-
-    // ==========================================
-    // 4. ОЧЕРЕДЬ ОЗВУЧКИ (БЕЗ НАЛОЖЕНИЯ ГОЛОСОВ)
-    // ==========================================
-    const TtsController = {
-      queue: [],
-      speaking: false,
-
-      stop() {
-        this.queue = [];
-        this.speaking = false;
-        if (window.AndroidBridge && window.AndroidBridge.stopTts) {
-          window.AndroidBridge.stopTts();
-        } else if ('speechSynthesis' in window) {
-          window.speechSynthesis.cancel();
-        }
-      },
-
-      speak(text, voiceSpec, onDone) {
-        const clean = text.replace(/[#*`]/g, '').trim();
-        if (!clean) { if (onDone) onDone(); return; }
-        // Разбиваем по предложениям для потокового старта
-        const sentences = clean.match(/[^.!?…]+[.!?…]*/g) || [clean];
-        sentences.forEach((s, idx) => {
-          this.queue.push({
-            text: s.trim(),
-            voiceSpec,
-            isLast: idx === sentences.length - 1,
-            onDone
-          });
-        });
-        if (!this.speaking) this._next();
-      },
-
-      _next() {
-        if (this.queue.length === 0) {
-          this.speaking = false;
-          return;
-        }
-        this.speaking = true;
-        const item = this.queue.shift();
-        const preset = VOICE_PRESETS.find(p => p.id === item.voiceSpec.presetId) || VOICE_PRESETS[0];
-
-        // Если подключён нативный Kotlin TtsManager
+      next() {
+        if (!this.q.length) { this.busy = false; return; }
+        this.busy = true;
+        const item = this.q.shift();
+        const pr = PRESETS.find(x => x.id === item.spec.presetId) || PRESETS[0];
         if (window.AndroidBridge && window.AndroidBridge.speakJson) {
-          window.AndroidBridge.speakJson(JSON.stringify({
-            text: item.text,
-            voiceSpec: item.voiceSpec,
-            pitch: preset.pitch,
-            rate: preset.rate
-          }));
-          setTimeout(() => {
-            if (item.isLast && item.onDone) item.onDone();
-            this._next();
-          }, Math.max(900, item.text.length * 55));
+          window.AndroidBridge.speakJson(JSON.stringify({ text: item.p, voiceSpec: item.spec, pitch: pr.pitch, rate: pr.rate }));
+          setTimeout(() => { if (item.last && item.done) item.done(); this.next(); }, Math.max(850, item.p.length * 50));
           return;
         }
-
-        // Веб-фолбэк (SpeechSynthesis)
         if ('speechSynthesis' in window) {
-          const u = new SpeechSynthesisUtterance(item.text);
-          u.lang = item.voiceSpec.language || 'ru-RU';
-          u.pitch = preset.pitch;
-          u.rate = preset.rate;
-          const voices = window.speechSynthesis.getVoices();
-          const match = voices.find(v => v.voiceURI === item.voiceSpec.voiceId);
-          if (match) u.voice = match;
-          u.onend = () => {
-            if (item.isLast && item.onDone) item.onDone();
-            this._next();
-          };
-          u.onerror = () => {
-            if (item.isLast && item.onDone) item.onDone();
-            this._next();
-          };
-          window.speechSynthesis.speak(u);
-        } else {
-          if (item.isLast && item.onDone) item.onDone();
-          this._next();
-        }
+          const u = new SpeechSynthesisUtterance(item.p);
+          u.lang = item.spec.language || 'ru-RU'; u.pitch = pr.pitch; u.rate = pr.rate;
+          const v = speechSynthesis.getVoices().find(x => x.voiceURI === item.spec.voiceId);
+          if (v) u.voice = v;
+          u.onend = u.onerror = () => { if (item.last && item.done) item.done(); this.next(); };
+          speechSynthesis.speak(u);
+        } else { if (item.last && item.done) item.done(); this.next(); }
       }
     };
 
-    // ==========================================
-    // 5. АНИМАЦИЯ СФЕР С КОНТРОЛЕМ НАГРУЗКИ
-    // ==========================================
-    function createOrbRenderer(canvasId, slotKey) {
-      const canvas = document.getElementById(canvasId);
-      const ctx = canvas.getContext('2d');
-      const dots = [];
-      const count = 130;
-      for (let i = 0; i < count; i++) {
-        const phi = Math.acos(-1 + (2 * i) / count);
-        const theta = Math.sqrt(count * Math.PI) * phi;
-        dots.push({
-          x: Math.cos(theta) * Math.sin(phi),
-          y: Math.sin(theta) * Math.sin(phi),
-          z: Math.cos(phi)
-        });
-      }
-      let t = slotKey === 'B' ? 1.7 : 0;
-      let lastFrame = 0;
-
-      function draw(now) {
-        requestAnimationFrame(draw);
+    function mountOrb(id, key, phase) {
+      const c = document.getElementById(id), ctx = c.getContext('2d');
+      const pts = Array.from({ length: 120 }, (_, i) => {
+        const phi = Math.acos(-1 + (2 * i) / 120), th = Math.sqrt(120 * Math.PI) * phi;
+        return { x: Math.cos(th) * Math.sin(phi), y: Math.sin(th) * Math.sin(phi), z: Math.cos(phi) };
+      });
+      let t = phase, last = 0;
+      const frame = (now) => {
+        requestAnimationFrame(frame);
         if (document.hidden) return;
-        const fpsLimit = state.perf === 'lite' ? 18 : state.perf === 'balanced' ? 32 : 60;
-        if (now - lastFrame < 1000 / fpsLimit) return;
-        lastFrame = now;
-
-        const mode = orbStates[slotKey];
-        const provId = state['slot' + slotKey].providerId;
-        const prov = PROVIDERS.find(p => p.id === provId) || PROVIDERS[0];
-
-        const speed = mode === 'thinking' ? 0.048 : 0.012;
-        const pulse = mode === 'thinking' ? Math.sin(t * 4) * 10 : Math.sin(t * 1.4) * 3;
-        const r = 84 + pulse;
-        t += speed;
-
+        const fps = state.load === 'lite' ? 18 : state.load === 'balanced' ? 30 : 60;
+        if (now - last < 1000 / fps) return;
+        last = now;
+        const busy = orbBusy[key];
+        const r = 84 + (busy ? Math.sin(t * 4) * 9 : Math.sin(t * 1.4) * 3);
+        t += busy ? 0.045 : 0.012;
         ctx.clearRect(0, 0, 300, 300);
-        const grad = ctx.createRadialGradient(150, 150, 8, 150, 150, r + 28);
-        grad.addColorStop(0, prov.color + (mode === 'thinking' ? '66' : '33'));
-        grad.addColorStop(1, 'rgba(5,7,13,0)');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, 300, 300);
-
-        const cosY = Math.cos(t), sinY = Math.sin(t);
-        for (let i = 0; i < dots.length; i++) {
-          const d = dots[i];
-          const x1 = d.x * cosY - d.z * sinY;
-          const z1 = d.z * cosY + d.x * sinY;
-          const scale = 240 / (240 + z1 * r);
-          const px = 150 + x1 * r * scale;
-          const py = 150 + d.y * r * scale;
-          ctx.globalAlpha = Math.max(0.18, (1 - z1) * 0.55);
-          ctx.fillStyle = prov.color;
-          ctx.beginPath();
-          ctx.arc(px, py, 2 * scale, 0, Math.PI * 2);
-          ctx.fill();
+        const cy = Math.cos(t), sy = Math.sin(t);
+        for (const p of pts) {
+          const x1 = p.x * cy - p.z * sy, z1 = p.z * cy + p.x * sy;
+          const sc = 240 / (240 + z1 * r);
+          ctx.globalAlpha = Math.max(0.14, (1 - z1) * 0.55);
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(150 + x1 * r * sc, 150 + p.y * r * sc, 1.9 * sc, 0, Math.PI * 2); ctx.fill();
         }
         ctx.globalAlpha = 1;
-      }
-      requestAnimationFrame(draw);
+      };
+      requestAnimationFrame(frame);
     }
+    mountOrb('orbA', 'A', 0); mountOrb('orbB', 'B', 1.8);
 
-    createOrbRenderer('orbA', 'A');
-    createOrbRenderer('orbB', 'B');
+    function showView(v) {
+      ['chat', 'notes', 'search'].forEach(k => document.getElementById('view' + k[0].toUpperCase() + k.slice(1)).classList.toggle('active', k === v));
+      document.getElementById('navChat').classList.toggle('active', v === 'chat');
+      document.getElementById('navNotes').classList.toggle('active', v === 'notes');
+      document.getElementById('navSearch').classList.toggle('active', v === 'search');
+      if (v === 'notes') renderNotes();
+      if (v === 'search') renderSearch();
+    }
+    function toggleDebate() { state.debate = !state.debate; save(); syncUI(); }
+    function hideTip() { state.tipHidden = true; save(); document.getElementById('tipBox').classList.add('hide'); }
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
-    // ==========================================
-    // 6. UI, ВКЛАДКИ И ПРОВАЙДЕР-ПЛАШКИ
-    // ==========================================
-    function switchView(name) {
-      ['chat', 'notes', 'search'].forEach(v => {
-        document.getElementById('view' + v[0].toUpperCase() + v.slice(1)).classList.toggle('active', v === name);
+    function syncUI() {
+      document.body.classList.toggle('matte', !state.glass);
+      document.getElementById('tipBox').classList.toggle('hide', state.tipHidden);
+      document.getElementById('boxB').classList.toggle('hide', !state.debate);
+      document.getElementById('orbsRow').classList.toggle('dual', state.debate);
+      document.getElementById('navDebate').classList.toggle('active', state.debate);
+      const pA = PROVIDERS.find(p => p.id === state.A.providerId) || PROVIDERS[0];
+      const pB = PROVIDERS.find(p => p.id === state.B.providerId) || PROVIDERS[1];
+      document.getElementById('nameA').textContent = pA.name;
+      document.getElementById('nameB').textContent = pB.name;
+      document.getElementById('voiceBtnA').textContent = (PRESETS.find(x => x.id === state.A.voice.presetId) || PRESETS[0]).name;
+      document.getElementById('voiceBtnB').textContent = (PRESETS.find(x => x.id === state.B.voice.presetId) || PRESETS[0]).name;
+      const loadTxt = state.load === 'lite' ? 'ЛЁГКАЯ' : state.load === 'balanced' ? 'СРЕДНЯЯ' : 'МАКСИМУМ';
+      document.getElementById('statusTxt').textContent = (state.debate ? 'ДЕБАТЫ • ' : 'ГОТОВО • ') + loadTxt;
+      document.getElementById('loadInfo').textContent = `Активно: сфера ${state.load === 'lite' ? '18 FPS' : state.load === 'balanced' ? '30 FPS' : '60 FPS'}, контекст ${state.load === 'lite' ? 4 : 10}`;
+      const chips = document.getElementById('providerChips'); chips.innerHTML = '';
+      pA.actions.forEach(a => {
+        const b = document.createElement('button'); b.className = 'btn'; b.textContent = a.replace(': ', '');
+        b.onclick = () => { const t = document.getElementById('prompt'); t.value = a + t.value; t.focus(); };
+        chips.appendChild(b);
       });
-      document.getElementById('tabChatBtn').classList.toggle('active', name === 'chat');
-      document.getElementById('tabNotesBtn').classList.toggle('active', name === 'notes');
-      document.getElementById('tabSearchBtn').classList.toggle('active', name === 'search');
-      if (name === 'notes') renderNotes();
-      if (name === 'search') runSearch();
-    }
-
-    function toggleDebate() {
-      state.debateMode = !state.debateMode;
-      persist();
-      syncStageUI();
-    }
-
-    function syncStageUI() {
-      const slotB = document.getElementById('slotB');
-      const wrap = document.getElementById('orbsWrap');
-      const btn = document.getElementById('debateToggleBtn');
-
-      slotB.classList.toggle('hidden', !state.debateMode);
-      wrap.classList.toggle('dual', state.debateMode);
-      btn.classList.toggle('active', state.debateMode);
-
-      const pA = PROVIDERS.find(p => p.id === state.slotA.providerId) || PROVIDERS[0];
-      const pB = PROVIDERS.find(p => p.id === state.slotB.providerId) || PROVIDERS[1];
-      document.getElementById('labelA').textContent = pA.name;
-      document.getElementById('labelB').textContent = pB.name;
-
-      const prA = VOICE_PRESETS.find(x => x.id === state.slotA.voice.presetId);
-      const prB = VOICE_PRESETS.find(x => x.id === state.slotB.voice.presetId);
-      document.getElementById('voiceBtnA').textContent = '🎙 ' + (prA ? prA.name : 'Голос');
-      document.getElementById('voiceBtnB').textContent = '🎙 ' + (prB ? prB.name : 'Голос');
-
-      // Рендер плашки действий активного провайдера A
-      const bar = document.getElementById('providerActions');
-      bar.innerHTML = '';
-      pA.actions.forEach(act => {
-        const chip = document.createElement('button');
-        chip.className = 'action-chip glass';
-        chip.textContent = act.label;
-        chip.onclick = () => {
-          const inp = document.getElementById('promptInput');
-          inp.value = act.prefix + inp.value;
-          inp.focus();
-        };
-        bar.appendChild(chip);
-      });
-
-      const perfLabel = state.perf === 'lite' ? 'ЛЁГКАЯ' : state.perf === 'balanced' ? 'СРЕДНЯЯ' : 'МАКСИМУМ';
-      document.getElementById('statusLine').textContent =
-        (state.debateMode ? 'ЗВЁЗДНЫЕ ДЕБАТЫ • ' : 'ЯДРО ГОТОВО • ') + 'НАГРУЗКА: ' + perfLabel;
     }
 
     function openModelPicker(slot) {
-      activePickerSlot = slot;
-      document.getElementById('modelModalTitle').textContent = `Модель для сферы ${slot}`;
-      const list = document.getElementById('providerList');
-      list.innerHTML = '';
+      pickSlot = slot;
+      document.getElementById('modelTitle').textContent = `Модель — сфера ${slot}`;
+      const box = document.getElementById('modelList'); box.innerHTML = '';
       PROVIDERS.forEach(p => {
-        const current = state['slot' + slot].providerId === p.id;
-        const div = document.createElement('div');
-        div.className = 'card glass';
-        div.style.cursor = 'pointer';
-        if (current) div.style.borderColor = p.color;
-        div.innerHTML = `
-          <div class="row-between">
-            <div class="card-title" style="color:${p.color}">● ${p.name}</div>
-            <span class="badge">${p.model}</span>
-          </div>
-          <div class="card-sub">${state.keys[p.id] ? 'Ключ подключён' : 'Нужен API-ключ в настройках'}</div>
-        `;
-        div.onclick = () => {
-          state['slot' + slot].providerId = p.id;
-          persist();
-          syncStageUI();
-          closeModal('modelModal');
-        };
-        list.appendChild(div);
+        const c = document.createElement('div'); c.className = 'card glass'; c.style.cursor = 'pointer';
+        c.innerHTML = `<div class="row"><strong>${p.name}</strong><span class="muted">${p.model}</span></div><div class="muted">${state.keys[p.id] ? 'Ключ задан' : 'Демо без ключа'}</div>`;
+        c.onclick = () => { state[slot].providerId = p.id; save(); syncUI(); closeModal('modelModal'); };
+        box.appendChild(c);
       });
-      document.getElementById('modelModal').classList.add('open');
+      openModal('modelModal');
     }
 
-    // ==========================================
-    // 7. ГОЛОСОВОЙ БАНК (МОДАЛКА)
-    // ==========================================
     function openVoicePicker(slot) {
-      activePickerSlot = slot;
-      document.getElementById('voiceModalTitle').textContent = `Голосовой банк — Сфера ${slot}`;
-      const currentVoice = state['slot' + slot].voice;
-
-      const pSel = document.getElementById('presetSelect');
-      pSel.innerHTML = VOICE_PRESETS.map(p =>
-        `<option value="${p.id}" ${p.id === currentVoice.presetId ? 'selected' : ''}>${p.name} (тембр ${p.pitch}, темп ${p.rate})</option>`
-      ).join('');
-
-      const sSel = document.getElementById('systemVoiceSelect');
-      const sysVoices = ('speechSynthesis' in window) ? window.speechSynthesis.getVoices() : [];
-      sSel.innerHTML = `<option value="default">Системный голос по умолчанию</option>` +
-        sysVoices.map(v => `<option value="${v.voiceURI}" ${v.voiceURI === currentVoice.voiceId ? 'selected' : ''}>${v.name} (${v.lang})</option>`).join('');
-
-      const piperDiv = document.getElementById('piperList');
-      piperDiv.innerHTML = PIPER_MANIFEST.map(v => `
-        <div class="row-between" style="padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.06);">
-          <div>
-            <div style="font-size:12px;">${v.name}</div>
-            <div class="card-sub">${v.size} • офлайн</div>
-          </div>
-          <button class="mini-btn" onclick="selectPiperVoice('${v.id}', '${v.name}')">Выбрать</button>
-        </div>
-      `).join('');
-
-      document.getElementById('voiceModal').classList.add('open');
+      pickSlot = slot;
+      const v = state[slot].voice;
+      document.getElementById('voiceTitle').textContent = `Голос — сфера ${slot}`;
+      document.getElementById('presetSel').innerHTML = PRESETS.map(p => `<option value="${p.id}" ${p.id === v.presetId ? 'selected' : ''}>${p.name}</option>`).join('');
+      const sv = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+      document.getElementById('sysVoiceSel').innerHTML = '<option value="default">Системный голос</option>' + sv.map(x => `<option value="${x.voiceURI}" ${x.voiceURI === v.voiceId ? 'selected' : ''}>${x.name}</option>`).join('');
+      document.getElementById('piperBox').innerHTML = PIPER.map(id => `<div class="row"><span class="muted">${id}</span><button class="btn" onclick="pickPiper('${id}')">Выбрать</button></div>`).join('');
+      openModal('voiceModal');
     }
+    function setPreset() { state[pickSlot].voice.presetId = document.getElementById('presetSel').value; save(); syncUI(); }
+    function setSysVoice() { state[pickSlot].voice.source = 'system'; state[pickSlot].voice.voiceId = document.getElementById('sysVoiceSel').value; save(); }
+    function pickPiper(id) { state[pickSlot].voice.source = 'piper'; state[pickSlot].voice.voiceId = id; save(); alert('Выбрано в VoiceSpec: ' + id); }
+    function testVoice() { Tts.stop(); Tts.speak('Проверка голоса сферы ' + pickSlot + '.', state[pickSlot].voice); }
 
-    function updateVoicePreset() {
-      const val = document.getElementById('presetSelect').value;
-      state['slot' + activePickerSlot].voice.presetId = val;
-      persist();
-      syncStageUI();
-    }
-
-    function updateSystemVoice() {
-      const val = document.getElementById('systemVoiceSelect').value;
-      state['slot' + activePickerSlot].voice.source = 'system';
-      state['slot' + activePickerSlot].voice.voiceId = val;
-      persist();
-    }
-
-    function selectPiperVoice(id, name) {
-      state['slot' + activePickerSlot].voice.source = 'piper';
-      state['slot' + activePickerSlot].voice.voiceId = id;
-      state['slot' + activePickerSlot].voice.displayName = name;
-      persist();
-      syncStageUI();
-      if (!window.AndroidBridge) {
-        alert('Модель ' + name + ' выбрана в VoiceSpec. В браузере используется системный фолбэк, в Android-обёртке — офлайн Piper.');
-      }
-    }
-
-    function testCurrentVoice() {
-      TtsController.stop();
-      const v = state['slot' + activePickerSlot].voice;
-      TtsController.speak('Привет! Я голос сферы ' + activePickerSlot + '. Давай обсудим твою задачу.', v);
-    }
-
-    // ==========================================
-    // 8. ОТПРАВКА ЗАПРОСОВ И ЗВЁЗДНЫЕ ДЕБАТЫ
-    // ==========================================
-    async function queryProvider(providerId, messages) {
-      const prov = PROVIDERS.find(p => p.id === providerId) || PROVIDERS[0];
-      const key = state.keys[providerId];
-      if (!key) {
-        return `[Демо-режим ${prov.name}] Ключ API не задан. Открой ⚙ Настройки → Ключи провайдеров, чтобы подключить реальный ответ.`;
-      }
-
-      const url = state.customUrls[providerId] || prov.url;
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${key}`
-        },
-        body: JSON.stringify({ model: prov.model, messages })
+    async function callApi(provId, msgs) {
+      const p = PROVIDERS.find(x => x.id === provId) || PROVIDERS[0];
+      const key = state.keys[provId];
+      if (!key) return `[Демо ${p.name}] Добавь ключ в Настройках.`;
+      const res = await fetch(state.urls[provId] || p.url, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
+        body: JSON.stringify({ model: p.model, messages: msgs })
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      return data.choices?.[0]?.message?.content || 'Пустой ответ от сервера';
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const j = await res.json();
+      return j.choices?.[0]?.message?.content || 'Пустой ответ';
     }
 
-    async function handleSend() {
-      const input = document.getElementById('promptInput');
-      const text = input.value.trim();
-      if (!text) return;
-      input.value = '';
-      TtsController.stop();
-
-      appendChatMsg('user', text, 'Вы');
-      state.history.push({ role: 'user', content: text, author: 'Вы', ts: Date.now() });
-      persist();
-
-      const contextLimit = state.perf === 'lite' ? 4 : 10;
-      const recent = state.history.slice(-contextLimit).map(m => ({ role: m.role, content: m.content }));
-
-      if (!state.debateMode) {
-        orbStates.A = 'thinking';
-        const provA = PROVIDERS.find(p => p.id === state.slotA.providerId);
-        try {
-          const msgs = [...recent];
-          if (state.doubleCheck) {
-            msgs.unshift({ role: 'system', content: 'Дай точный ответ и в конце кратко перепроверь свои факты.' });
-          }
-          const reply = await queryProvider(provA.id, msgs);
-          appendChatMsg('ai', reply, provA.name);
-          state.history.push({ role: 'assistant', content: reply, author: provA.name, ts: Date.now() });
-          persist();
-          if (state.autoSpeak) TtsController.speak(reply, state.slotA.voice);
-        } catch (e) {
-          appendChatMsg('ai', `Ошибка сети/CORS (${provA.name}): ${e.message}`, 'SYSTEM');
-        } finally {
-          orbStates.A = 'idle';
-        }
-      } else {
-        // Режим Звёздных дебатов: A отвечает -> говорит -> B отвечает -> говорит
-        const provA = PROVIDERS.find(p => p.id === state.slotA.providerId);
-        const provB = PROVIDERS.find(p => p.id === state.slotB.providerId);
-
-        orbStates.A = 'thinking';
-        try {
-          const replyA = await queryProvider(provA.id, [
-            { role: 'system', content: 'Ты участник А в конструктивных дебатах. Дай чёткую позицию в 2-3 абзацах.' },
-            { role: 'user', content: text }
-          ]);
-          orbStates.A = 'idle';
-          appendChatMsg('ai', replyA, `Сфера A • ${provA.name}`);
-          state.history.push({ role: 'assistant', content: replyA, author: provA.name, ts: Date.now() });
-
-          // Озвучка A и затем ход B
-          const runB = async () => {
-            orbStates.B = 'thinking';
-            try {
-              const replyB = await queryProvider(provB.id, [
-                { role: 'system', content: 'Ты участник B в дебатах. Проанализируй ответ оппонента и предложи свой взгляд или дополнение.' },
-                { role: 'user', content: `Тема: ${text}\n\nПозиция оппонента (${provA.name}): ${replyA}` }
-              ]);
-              appendChatMsg('ai', replyB, `Сфера B • ${provB.name}`);
-              state.history.push({ role: 'assistant', content: replyB, author: provB.name, ts: Date.now() });
-              persist();
-              if (state.autoSpeak) TtsController.speak(replyB, state.slotB.voice);
-            } catch (e) {
-              appendChatMsg('ai', `Ошибка сферы B: ${e.message}`, 'SYSTEM');
-            } finally {
-              orbStates.B = 'idle';
-            }
-          };
-
-          if (state.autoSpeak) {
-            TtsController.speak(replyA, state.slotA.voice, runB);
-          } else {
-            await runB();
-          }
-        } catch (e) {
-          orbStates.A = 'idle';
-          appendChatMsg('ai', `Ошибка сферы A: ${e.message}`, 'SYSTEM');
-        }
-      }
-    }
-
-    function appendChatMsg(role, text, author) {
-      const list = document.getElementById('chatList');
-      const div = document.createElement('div');
-      div.className = `msg ${role} ${role === 'ai' ? 'glass' : ''}`;
-
-      const head = document.createElement('div');
-      head.className = 'msg-head';
-      head.textContent = author;
-      div.appendChild(head);
-
-      const body = document.createElement('div');
-      body.textContent = text;
-      body.style.whiteSpace = 'pre-wrap';
-      div.appendChild(body);
-
+    function addMsg(role, text, tag) {
+      const d = document.createElement('div'); d.className = `msg ${role} ${role === 'ai' ? 'glass' : ''}`;
+      d.innerHTML = `<div class="msg-tag">${tag}</div><div></div>`;
+      d.lastElementChild.textContent = text;
       if (role === 'ai') {
-        const tools = document.createElement('div');
-        tools.className = 'msg-tools';
-
-        const speakBtn = document.createElement('button');
-        speakBtn.className = 'mini-btn';
-        speakBtn.textContent = '🔊 Озвучить';
-        speakBtn.onclick = () => {
-          TtsController.stop();
-          TtsController.speak(text, state.slotA.voice);
-        };
-
-        const noteBtn = document.createElement('button');
-        noteBtn.className = 'mini-btn';
-        noteBtn.textContent = '📌 В заметки';
-        noteBtn.onclick = () => {
-          state.notes.unshift({ id: Date.now(), title: author + ' — выжимка', body: text });
-          persist();
-          noteBtn.textContent = '✓ Сохранено';
-        };
-
-        tools.appendChild(speakBtn);
-        tools.appendChild(noteBtn);
-        div.appendChild(tools);
+        const bar = document.createElement('div'); bar.className = 'msg-bar';
+        const b1 = document.createElement('button'); b1.className = 'btn'; b1.textContent = 'Озвучить'; b1.onclick = () => { Tts.stop(); Tts.speak(text, state.A.voice); };
+        const b2 = document.createElement('button'); b2.className = 'btn'; b2.textContent = 'В заметки'; b2.onclick = () => { state.notes.unshift({ id: Date.now(), title: tag, body: text }); save(); b2.textContent = '✓'; };
+        bar.append(b1, b2); d.appendChild(bar);
       }
-
-      list.appendChild(div);
-      list.scrollTop = list.scrollHeight;
+      const box = document.getElementById('messages'); box.appendChild(d); box.scrollTop = box.scrollHeight;
     }
 
-    function renderInitialChat() {
-      const list = document.getElementById('chatList');
-      list.innerHTML = '';
-      if (state.history.length === 0) {
-        appendChatMsg('ai', 'Ядро LUMEN запущено. Нажми «+» на сфере для выбора нейросети, «🎙» для настройки голоса или «✦ Дебаты» сверху для диалога двух моделей.', 'LUMEN CORE');
-        return;
-      }
-      state.history.slice(-40).forEach(m => appendChatMsg(m.role === 'user' ? 'user' : 'ai', m.content, m.author || 'LUMEN'));
+    async function sendMsg() {
+      const inp = document.getElementById('prompt'), text = inp.value.trim();
+      if (!text) return; inp.value = ''; Tts.stop();
+      addMsg('user', text, 'ВЫ'); state.history.push({ role: 'user', text, tag: 'ВЫ' }); save();
+      const ctx = state.history.slice(-(state.load === 'lite' ? 4 : 10)).map(m => ({ role: m.role, content: m.text }));
+      const pA = PROVIDERS.find(x => x.id === state.A.providerId), pB = PROVIDERS.find(x => x.id === state.B.providerId);
+      orbBusy.A = true;
+      try {
+        const msgs = state.verify ? [{ role: 'system', content: 'Дай ответ и короткую самопроверку.' }, ...ctx] : ctx;
+        const rA = await callApi(pA.id, msgs);
+        orbBusy.A = false;
+        addMsg('ai', rA, (state.debate ? 'A • ' : '') + pA.name);
+        state.history.push({ role: 'assistant', text: rA, tag: pA.name }); save();
+        const afterA = async () => {
+          if (!state.debate) { if (state.autoSpeak) Tts.speak(rA, state.A.voice); return; }
+          orbBusy.B = true;
+          try {
+            const rB = await callApi(pB.id, [{ role: 'user', content: `Тема: ${text}\nПозиция ${pA.name}: ${rA}` }]);
+            addMsg('ai', rB, 'B • ' + pB.name);
+            state.history.push({ role: 'assistant', text: rB, tag: pB.name }); save();
+            if (state.autoSpeak) Tts.speak(rB, state.B.voice);
+          } catch (e) { addMsg('ai', 'Ошибка B: ' + e.message, 'SYSTEM'); } finally { orbBusy.B = false; }
+        };
+        if (state.debate && state.autoSpeak) Tts.speak(rA, state.A.voice, afterA); else await afterA();
+      } catch (e) { orbBusy.A = false; addMsg('ai', 'Ошибка: ' + e.message, 'SYSTEM'); }
     }
 
-    // ==========================================
-    // 9. ЗАМЕТКИ И ПОИСК
-    // ==========================================
-    function addNote() {
-      const title = document.getElementById('noteTitle').value.trim() || 'Без названия';
+    function saveNote() {
+      const title = document.getElementById('noteTitle').value.trim() || 'Заметка';
       const body = document.getElementById('noteBody').value.trim();
       if (!body) return;
-      state.notes.unshift({ id: Date.now(), title, body });
-      persist();
-      document.getElementById('noteTitle').value = '';
-      document.getElementById('noteBody').value = '';
-      renderNotes();
+      state.notes.unshift({ id: Date.now(), title, body }); save();
+      document.getElementById('noteTitle').value = ''; document.getElementById('noteBody').value = ''; renderNotes();
     }
-
     function renderNotes() {
-      const box = document.getElementById('notesList');
-      box.innerHTML = '';
-      if (state.notes.length === 0) {
-        box.innerHTML = '<div class="card-sub">Заметок пока нет. Сохраняй ответы из чата кнопкой «📌 В заметки» или создай вручную выше.</div>';
-        return;
-      }
+      const box = document.getElementById('notesList'); box.innerHTML = '';
       state.notes.forEach(n => {
-        const card = document.createElement('div');
-        card.className = 'card glass';
-        card.innerHTML = `
-          <div class="row-between">
-            <div class="card-title">${n.title}</div>
-            <button class="mini-btn" onclick="useNoteInChat(${n.id})">В чат</button>
-          </div>
-          <div style="font-size:13px; white-space:pre-wrap;">${n.body}</div>
-        `;
-        box.appendChild(card);
-      });
-    }
-
-    function useNoteInChat(id) {
-      const note = state.notes.find(n => n.id === id);
-      if (!note) return;
-      switchView('chat');
-      const inp = document.getElementById('promptInput');
-      inp.value = `Опираясь на заметку «${note.title}»:\n${note.body}\n\nВопрос: `;
-      inp.focus();
-    }
-
-    function runSearch() {
-      const q = document.getElementById('searchQuery').value.trim().toLowerCase();
-      const box = document.getElementById('searchResults');
-      box.innerHTML = '';
-      if (!q) {
-        box.innerHTML = '<div class="card-sub">Введи слово для поиска по всей истории чатов и заметкам.</div>';
-        return;
-      }
-      const chatHits = state.history.filter(m => m.content.toLowerCase().includes(q));
-      const noteHits = state.notes.filter(n => n.title.toLowerCase().includes(q) || n.body.toLowerCase().includes(q));
-
-      noteHits.forEach(n => {
-        const c = document.createElement('div');
-        c.className = 'card glass';
-        c.innerHTML = `<div class="badge">ЗАМЕТКА</div><div class="card-title">${n.title}</div><div class="card-sub">${n.body.slice(0, 140)}...</div>`;
+        const c = document.createElement('div'); c.className = 'card glass';
+        c.innerHTML = `<div class="row"><strong>${n.title}</strong><button class="btn" onclick="toChat(${n.id})">В чат</button></div><div class="muted" style="white-space:pre-wrap;">${n.body}</div>`;
         box.appendChild(c);
       });
-
-      chatHits.forEach(m => {
-        const c = document.createElement('div');
-        c.className = 'card glass';
-        c.innerHTML = `<div class="badge">ЧАТ • ${m.author || m.role}</div><div class="card-sub">${m.content.slice(0, 180)}</div>`;
-        box.appendChild(c);
-      });
-
-      if (chatHits.length === 0 && noteHits.length === 0) {
-        box.innerHTML = '<div class="card-sub">Ничего не найдено.</div>';
-      }
+    }
+    function toChat(id) { const n = state.notes.find(x => x.id === id); if (!n) return; showView('chat'); document.getElementById('prompt').value = n.body + '\n\n'; }
+    function renderSearch() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase(), box = document.getElementById('searchList'); box.innerHTML = '';
+      if (!q) return;
+      state.notes.filter(n => (n.title + n.body).toLowerCase().includes(q)).forEach(n => { const c = document.createElement('div'); c.className = 'card glass'; c.innerHTML = `<strong>${n.title}</strong><div class="muted">${n.body.slice(0, 140)}</div>`; box.appendChild(c); });
+      state.history.filter(m => m.text.toLowerCase().includes(q)).forEach(m => { const c = document.createElement('div'); c.className = 'card glass'; c.innerHTML = `<div class="muted">${m.tag}</div><div>${m.text.slice(0, 160)}</div>`; box.appendChild(c); });
     }
 
-    // ==========================================
-    // 10. НАСТРОЙКИ, СТЕКЛО И НАГРУЗКА
-    // ==========================================
-    function openSettings() {
-      document.getElementById('cfgLiquidGlass').checked = state.liquidGlass;
-      document.getElementById('cfgPerf').value = state.perf;
-      document.getElementById('cfgDoubleCheck').checked = state.doubleCheck;
+    function initCfgModal() {
+      document.getElementById('cfgGlass').checked = state.glass;
+      document.getElementById('cfgLoad').value = state.load;
+      document.getElementById('cfgVerify').checked = state.verify;
       document.getElementById('cfgAutoSpeak').checked = state.autoSpeak;
-
-      const sel = document.getElementById('keyProviderSelect');
-      sel.innerHTML = PROVIDERS.map(p => `<option value="${p.id}">${p.name} (${p.model})</option>`).join('');
-      loadKeyInput();
-      updateLoadMeter();
-      document.getElementById('settingsModal').classList.add('open');
+      document.getElementById('keyProv').innerHTML = PROVIDERS.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+      fillKeyFields();
     }
+    function fillKeyFields() { const id = document.getElementById('keyProv').value; document.getElementById('keyVal').value = state.keys[id] || ''; document.getElementById('urlVal').value = state.urls[id] || ''; }
+    function saveKey() { const id = document.getElementById('keyProv').value; state.keys[id] = document.getElementById('keyVal').value.trim(); state.urls[id] = document.getElementById('urlVal').value.trim(); save(); alert('Сохранено'); }
+    function applyCfg() { state.glass = document.getElementById('cfgGlass').checked; state.load = document.getElementById('cfgLoad').value; state.verify = document.getElementById('cfgVerify').checked; state.autoSpeak = document.getElementById('cfgAutoSpeak').checked; save(); syncUI(); }
+    function exportJson() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.download = 'neura-backup.json'; a.click(); }
+    function clearChat() { state.history = []; save(); document.getElementById('messages').innerHTML = ''; closeModal('cfgModal'); }
 
-    function closeModal(id) {
-      document.getElementById(id).classList.remove('open');
-    }
-
-    function toggleLiquidGlass() {
-      state.liquidGlass = document.getElementById('cfgLiquidGlass').checked;
-      document.body.classList.toggle('glass-matte', !state.liquidGlass);
-      persist();
-    }
-
-    function savePerfProfile() {
-      state.perf = document.getElementById('cfgPerf').value;
-      persist();
-      syncStageUI();
-      updateLoadMeter();
-    }
-
-    function updateLoadMeter() {
-      const text = state.perf === 'lite'
-        ? 'Нагрузка: минимальная (18 FPS сфера, 4 сообщ. в памяти)'
-        : state.perf === 'balanced'
-        ? 'Нагрузка: средняя (32 FPS сфера, 10 сообщ. в памяти)'
-        : 'Нагрузка: максимальная (60 FPS сфера, полные эффекты)';
-      document.getElementById('loadMeter').textContent = text;
-    }
-
-    function saveGeneralFlags() {
-      state.doubleCheck = document.getElementById('cfgDoubleCheck').checked;
-      state.autoSpeak = document.getElementById('cfgAutoSpeak').checked;
-      persist();
-    }
-
-    function loadKeyInput() {
-      const id = document.getElementById('keyProviderSelect').value;
-      document.getElementById('keyInputValue').value = state.keys[id] || '';
-      document.getElementById('customUrlValue').value = state.customUrls[id] || '';
-    }
-
-    function saveProviderKey() {
-      const id = document.getElementById('keyProviderSelect').value;
-      const k = document.getElementById('keyInputValue').value.trim();
-      const u = document.getElementById('customUrlValue').value.trim();
-      if (k) state.keys[id] = k; else delete state.keys[id];
-      if (u) state.customUrls[id] = u; else delete state.customUrls[id];
-      persist();
-      alert('Сохранено локально на устройстве.');
-    }
-
-    function dismissTip() {
-      state.tipDismissed = true;
-      persist();
-      document.getElementById('tipBanner').classList.add('hidden');
-    }
-
-    function exportBackup() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'lumen-backup.json';
-      a.click();
-    }
-
-    function clearAllHistory() {
-      if (!confirm('Очистить историю сообщений?')) return;
-      state.history = [];
-      persist();
-      renderInitialChat();
-      closeModal('settingsModal');
-    }
-
-    // Старт
-    document.body.classList.toggle('glass-matte', !state.liquidGlass);
-    if (state.tipDismissed) document.getElementById('tipBanner').classList.add('hidden');
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
-    if ('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged = () => {};
-    syncStageUI();
-    renderInitialChat();
+    syncUI(); initCfgModal();
+    state.history.slice(-30).forEach(m => addMsg(m.role === 'user' ? 'user' : 'ai', m.text, m.tag || 'NEURA'));
+    if (!state.history.length) addMsg('ai', 'Монохромный контур готов. Нажми «Дебаты» для двух сфер или «+» для смены модели.', 'NEURA');
   </script>
 </body>
 </html>
